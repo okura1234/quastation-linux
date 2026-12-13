@@ -9,8 +9,8 @@ au **Qua Station (HVD1, Realtek RTD1295)** を、ベンダー 4.9 カーネル�
 
 | 系統 | 版 | 位置づけ | 置き場 |
 |---|---|---|---|
-| **主系統** | **7.3**（`7.3.8-7x10m`・2026-12-13〜） | 実機で稼働中。新しい stable が出たらこの差分を当て直す | 素の v7.3.8 ＋ [`kernel/patches-7.3.8/`](kernel/patches-7.3.8/)（9 本・`git am --3way` で当たることを確認済み）＋ [`kernel/config-7.3.8-7x10m`](kernel/config-7.3.8-7x10m) |
-| 主系統の旧版 | 7.3.0（`7.3.0-7x07`／配布用 `7.3.0-qua1`） | v0.2.0 の uImage はこちら（`7.3.0-qua1`） | 素の v7.3 ＋ [`kernel/patches-7.3.0/`](kernel/patches-7.3.0/) ＋ [`kernel/config-7.3.0-7x07`](kernel/config-7.3.0-7x07)（実機用）／[`kernel/config-7.3.0-dist`](kernel/config-7.3.0-dist)（配布 uImage 用・`root=LABEL=qua-root`） |
+| **主系統** | **7.3**（`7.3.8-7x10m`・2026-12-13〜） | 実機で稼働中。新しい stable が出たらこの差分を当て直す | 素の v7.3.8 ＋ [`kernel/patches-7.3.8/`](kernel/patches-7.3.8/)（9 本・`git am --3way` で当たることを確認済み）＋ [`kernel/config-7.3.8-7x10m`](kernel/config-7.3.8-7x10m)（実機用）／[`kernel/config-7.3.8-dist`](kernel/config-7.3.8-dist)（v0.3.0 の配布 uImage `7.3.8-qua1` 用・`root=LABEL=qua-root`） |
+| 主系統の旧版 | 7.3.0（`7.3.0-7x07`／配布用 `7.3.0-qua1`） | v0.2.0 の uImage（`7.3.0-qua1`） | 素の v7.3 ＋ [`kernel/patches-7.3.0/`](kernel/patches-7.3.0/) ＋ [`kernel/config-7.3.0-7x07`](kernel/config-7.3.0-7x07)（実機用）／[`kernel/config-7.3.0-dist`](kernel/config-7.3.0-dist)（配布 uImage 用・`root=LABEL=qua-root`） |
 | 経由 | 7.2.11 | 7.3 の前段。パッチは 7.3 用と `0008` 以外同じ | [`kernel/patches-7.2.11/`](kernel/patches-7.2.11/) |
 | 安定系統・戻し先 | 6.18 LTS（`6.18.56`） | v0.1.0 の uImage はこちら。7.x で困ったときの戻り道 | fork [`okura1234/monarch-6.18`](https://github.com/okura1234/monarch-6.18) ブランチ `qua-dist-6.18.56` ＋ [`kernel/config-6.18.52-qua1`](kernel/config-6.18.52-qua1) |
 
@@ -48,7 +48,7 @@ RTD1295 対応は約 1.8 万行のほぼ純粋な追加なので、6.18 → 7.2 
 
 | ファイル | 内容 |
 |---|---|
-| `uImage` | **v0.2.0: カーネル 7.3.0-qua1**（主系統。`modules-7.3.0-qua1.tar.gz` を rootfs に展開して使う）／ v0.1.0: 6.18.52-qua1（安定系統）。どちらも initramfs 内蔵、raw arm64 Image を U-Boot 向けにヘッダ調整済み |
+| `uImage` | **v0.3.0: カーネル 7.3.8-qua1**（主系統。`modules-7.3.8-qua1.tar.gz` を rootfs に展開して使う）／ v0.2.0: 7.3.0-qua1 ／ v0.1.0: 6.18.52-qua1（安定系統）。いずれも initramfs 内蔵、raw arm64 Image を U-Boot 向けにヘッダ調整済み |
 | `QuaStation.dtb` | Qua Station 用 Device Tree |
 | `quastation-ubuntu2604-rootfs.tar.gz` | Ubuntu 26.04 root filesystem（モジュール・ファームウェア・起動用サービス込み） |
 | `tools/flash-ssd.sh` | SSD を 1 パーティションで初期化して rootfs を展開 |

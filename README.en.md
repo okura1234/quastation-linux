@@ -11,7 +11,7 @@ Japanese walkthrough: [Qiita (6)](https://qiita.com/kaz32/items/9984c6e11d533106
 
 | line | version | role | where |
 |---|---|---|---|
-| **main** | **7.3** (`7.3.8-7x10m`, since 2026-12-13) | running on the real box; re-applied onto each new stable | vanilla v7.3.8 + [`kernel/patches-7.3.8/`](kernel/patches-7.3.8/) (9 patches, verified with `git am --3way`) + `kernel/config-7.3.8-7x10m` |
+| **main** | **7.3** (`7.3.8-7x10m`, since 2026-12-13) | running on the real box; re-applied onto each new stable | vanilla v7.3.8 + [`kernel/patches-7.3.8/`](kernel/patches-7.3.8/) (9 patches, verified with `git am --3way`) + `kernel/config-7.3.8-7x10m` (device) / `kernel/config-7.3.8-dist` (v0.3.0 distributed uImage `7.3.8-qua1`, `root=LABEL=qua-root`) |
 | main (previous) | 7.3.0 (`7.3.0-7x07` / distributed as `7.3.0-qua1`) | the v0.2.0 uImage (`7.3.0-qua1`) | vanilla v7.3 + [`kernel/patches-7.3.0/`](kernel/patches-7.3.0/) + `kernel/config-7.3.0-7x07` (device) / `kernel/config-7.3.0-dist` (distributed uImage, `root=LABEL=qua-root`) |
 | stable / fallback | 6.18 LTS | the v0.1.0 uImage | fork [`okura1234/monarch-6.18`](https://github.com/okura1234/monarch-6.18), branch `qua-dist-6.18.56` |
 
@@ -23,7 +23,7 @@ Wi-Fi 2.4 GHz RTL8192EE ✅ (rx can stick at 1 Mbps) · Bluetooth RTL8761ATV ✅
 eMMC ❌ (not detected on 6.18; vendor U-Boot only boots from USB anyway) · 11 LEDs + COPY button ✅ · internal GMAC — (no RJ45 on most units) · Mali GPU — (headless).
 
 ## Files
-`uImage` (v0.2.0: kernel 7.3.0-qua1 / v0.1.0: 6.18.52-qua1, with built-in initramfs, header patched for the vendor U-Boot), `QuaStation.dtb`,
+`uImage` (v0.3.0: kernel 7.3.8-qua1 / v0.2.0: 7.3.0-qua1 / v0.1.0: 6.18.52-qua1, with built-in initramfs, header patched for the vendor U-Boot), `QuaStation.dtb`,
 `quastation-ubuntu2604-rootfs.tar.gz`, `tools/flash-ssd.sh`, `tools/make-boot-usb.sh`.
 
 ## Install
