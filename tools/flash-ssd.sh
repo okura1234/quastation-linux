@@ -14,7 +14,7 @@ partprobe "$DISK"; sleep 2
 P=$(lsblk -nrpo NAME "$DISK" | sed -n 2p)
 mkfs.ext4 -q -F -L qua-root "$P"
 M=$(mktemp -d); mount "$P" "$M"
-tar --keep-directory-symlink --numeric-owner --xattrs -xzpf "$TAR" -C "$M"
+tar --keep-directory-symlink --numeric-owner --xattrs --xattrs-include='*' --acls -xzpf "$TAR" -C "$M"
 for l in lib bin sbin; do [ -L "$M/$l" ] || { echo "usrmerge symlink /$l broken"; exit 1; }; done
 sync; umount "$M"; rmdir "$M"
 echo "done: $P labelled qua-root. Put uImage + QuaStation.dtb on the BOOT USB stick (see make-boot-usb.sh) and power on."

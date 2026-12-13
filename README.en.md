@@ -1,8 +1,8 @@
 # Qua Station (au HVD1 / RTD1295) — mainline Linux 7.3 / 6.18 LTS + Ubuntu 26.04
 
-> ⚠️ **Status: v0.1 (pre-release).** Rebuilt from a running unit (same kernel config, same DTB, hand-built rootfs of the same shape), but **this exact image has not yet been boot-tested on hardware**. Reports welcome via Issues.
+> ⚠️ **Status: v0.4.0 (pre-release).** v0.4.0 bundles the 7.3.8-qua1 uImage/DTB and a rootfs with the 7.3.8 modules — everything needed in one release. Rebuilt from a running unit (same kernel config, same DTB, hand-built rootfs of the same shape), but **this exact image has not yet been boot-tested on hardware**. Reports welcome via Issues.
 
-Distribution kit that runs the au **Qua Station (HVD1, Realtek RTD1295)** on a **mainline-based Linux 6.18 LTS** kernel with
+Distribution kit that runs the au **Qua Station (HVD1, Realtek RTD1295)** on **mainline Linux 7.3** (old line: 6.18 LTS) with
 **Ubuntu 26.04 (arm64)** instead of the vendor 4.9 kernel. All on-board hardware that is reachable from Linux is enabled.
 
 Japanese walkthrough: [Qiita (6)](https://qiita.com/kaz32/items/9984c6e11d5331066a3e)
@@ -19,12 +19,12 @@ Nothing gets noticeably better on this box with 7.3; the point is staying on a l
 
 ## Hardware status
 CPU 4× A53 / 2 GB ✅ · SATA bay ✅ (root lives here, found by `LABEL=qua-root`) · USB 3.0 ×2 + USB 2.0 ✅ · Wi-Fi 5 GHz RTL8812AE ✅ (`rtl8821ae`) ·
-Wi-Fi 2.4 GHz RTL8192EE ✅ (rx can stick at 1 Mbps) · Bluetooth RTL8761ATV ✅ (auto pinmux + `rtk_hciattach`) · LTE modem 🟡 (detected, SIM untested) ·
+Wi-Fi 2.4 GHz RTL8192EE ✅ (rx can stick at 1 Mbps) · Bluetooth RTL8761ATV ✅ (auto pinmux + `rtk_hciattach`) · LTE modem 🟡 (data over LTE confirmed on the author's unit with a mineo/au SIM after switching the modem's USB composition to MBIM — `cdc_mbim` + `mbimcli`; weak reception; the automation is not in the rootfs) ·
 eMMC ❌ (not detected on 6.18; vendor U-Boot only boots from USB anyway) · 11 LEDs + COPY button ✅ · internal GMAC — (no RJ45 on most units) · Mali GPU — (headless).
 
 ## Files
-`uImage` (v0.3.0: kernel 7.3.8-qua1 / v0.2.0: 7.3.0-qua1 / v0.1.0: 6.18.52-qua1, with built-in initramfs, header patched for the vendor U-Boot), `QuaStation.dtb`,
-`quastation-ubuntu2604-rootfs.tar.gz`, `tools/flash-ssd.sh`, `tools/make-boot-usb.sh`.
+`uImage` (v0.4.0 = v0.3.0: kernel 7.3.8-qua1 / v0.2.0: 7.3.0-qua1 / v0.1.0: 6.18.52-qua1, with built-in initramfs, header patched for the vendor U-Boot), `QuaStation.dtb`,
+`quastation-ubuntu2604-rootfs.tar.gz` (v0.4.0: with 7.3.8-qua1 modules; v0.1.0: 6.18), `tools/flash-ssd.sh`, `tools/make-boot-usb.sh`.
 
 ## Install
 1. `sudo tools/flash-ssd.sh /dev/sdX quastation-ubuntu2604-rootfs.tar.gz` — erases the SSD, one ext4 partition labelled `qua-root`.
@@ -61,8 +61,9 @@ PCIe IRQ chatter from the 5 GHz card in `dmesg`. 2.4 GHz rx may stick at 1 Mbps.
 No eMMC boot (vendor U-Boot 2015.07 reads only USB `uImage`/`QuaStation.dtb`; a serial console is needed to change `bootcmd`). Timezone defaults to UTC.
 
 ## Build it yourself
-`build/build-kernel.sh <okura1234/monarch-6.18, branch qua-dist> out/kernel` then
-`sudo build/build-rootfs.sh ubuntu-base-26.04.1-base-arm64.tar.gz out/kernel/modules/lib/modules/6.18.52-qua1+ out/rootfs` (needs qemu-user-binfmt on x86).
+Kernel 7.3 (main): vanilla v7.3.8 + `git am --3way kernel/patches-7.3.8/*.patch`, then `LOCALVERSION=-qua1 build/build-kernel.sh <linux-7.3 tree> out/kernel` (default config = `kernel/config-7.3.8-dist`).
+Kernel 6.18 (old line): `build/build-kernel.sh <okura1234/monarch-6.18, branch qua-dist-6.18.56> out/kernel kernel/config-6.18.52-qua1`.
+Rootfs: `sudo build/build-rootfs.sh ubuntu-base-26.04.1-base-arm64.tar.gz out/kernel/modules/lib/modules/<release> out/rootfs` (needs qemu-user-binfmt on x86).
 `DIST_USER`/`DIST_PASS` override the default account.
 
 ## Credits

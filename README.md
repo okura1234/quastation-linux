@@ -1,6 +1,6 @@
 # Qua Station (au HVD1 / RTD1295) — mainline Linux 7.3 / 6.18 LTS + Ubuntu 26.04
 
-> ⚠️ **状態: v0.1 (pre-release)**。この配布セットは稼働中の実機（同じカーネル設定・同じ DTB・同じ構成の手組み rootfs）から再構成したものですが、**配布イメージそのものでの実機起動はまだ検証していません**。試した結果は Issue で知らせてもらえると助かります。
+> ⚠️ **状態: v0.4.0 (pre-release)**。v0.4.0 は 7.3.8-qua1 の uImage・DTB と、7.3.8 のモジュール入りの rootfs が1つのリリースにそろっていて、これだけで導入できます。この配布セットは稼働中の実機（同じカーネル設定・同じ DTB・同じ構成の手組み rootfs）から再構成したものですが、**配布イメージそのものでの実機起動はまだ検証していません**。試した結果は Issue で知らせてもらえると助かります。
 
 au **Qua Station (HVD1, Realtek RTD1295)** を、ベンダー 4.9 カーネルではなく **mainline Linux**（主系統 **7.3**、安定系統 **6.18 LTS**）と
 **Ubuntu 26.04 (arm64)** で動かすための配布セットです。ハードウェアはひととおり Linux から使える状態にしてあります。
@@ -30,7 +30,7 @@ RTD1295 対応は約 1.8 万行のほぼ純粋な追加なので、6.18 → 7.2 
 | Wi-Fi 5 GHz (RTL8812AE, PCIe) | ✅ | mainline `rtl8821ae`。主回線向け |
 | Wi-Fi 2.4 GHz (RTL8192EE, PCIe) | ✅ | 予備回線。rx が 1 Mbps に張り付く持病あり |
 | Bluetooth (RTL8761ATV, UART H5) | ✅ | 起動時に pinmux と `rtk_hciattach` を自動実行 |
-| LTE モデム (ASKEY WWHC060, USB) | 🟡 | `cdc_ether`/`qmi_wwan` で検出。SIM 運用は未検証 |
+| LTE モデム (ASKEY WWHC060, USB) | 🟡 | 検出は `cdc_ether`/`qmi_wwan`。**作者の機体で mineo（au 回線）の SIM を挿し、LTE でインターネットに出られることを確認**（2026-11・7.3 系）。モデムの USB 構成を MBIM に切り替えて `cdc_mbim`＋`mbimcli` で接続。受信感度は弱め。切り替え・接続の自動化スクリプトは配布 rootfs には入れていない |
 | eMMC (8 GB) | ❌ | 6.18 では未認識（ベンダー 4.9 では読めた）。起動にも使わない |
 | LED 11 個・COPY ボタン | ✅ | `/sys/class/leds/`。起動完了で HDD LED が赤→緑 |
 | 内蔵 GMAC | — | 筐体に RJ45 が無い個体がほとんど。ドライバは載るが link down のまま |
@@ -48,9 +48,9 @@ RTD1295 対応は約 1.8 万行のほぼ純粋な追加なので、6.18 → 7.2 
 
 | ファイル | 内容 |
 |---|---|
-| `uImage` | **v0.3.0: カーネル 7.3.8-qua1**（主系統。`modules-7.3.8-qua1.tar.gz` を rootfs に展開して使う）／ v0.2.0: 7.3.0-qua1 ／ v0.1.0: 6.18.52-qua1（安定系統）。いずれも initramfs 内蔵、raw arm64 Image を U-Boot 向けにヘッダ調整済み |
+| `uImage` | **v0.4.0: カーネル 7.3.8-qua1**（v0.3.0 と同じ）／ v0.2.0: 7.3.0-qua1 ／ v0.1.0: 6.18.52-qua1（安定系統）。いずれも initramfs 内蔵、raw arm64 Image を U-Boot 向けにヘッダ調整済み |
 | `QuaStation.dtb` | Qua Station 用 Device Tree |
-| `quastation-ubuntu2604-rootfs.tar.gz` | Ubuntu 26.04 root filesystem（モジュール・ファームウェア・起動用サービス込み） |
+| `quastation-ubuntu2604-rootfs.tar.gz` | Ubuntu 26.04 root filesystem（モジュール・ファームウェア・起動用サービス込み）。**v0.4.0 のものは 7.3.8-qua1 のモジュール入り**（v0.1.0 のものは 6.18 用） |
 | `tools/flash-ssd.sh` | SSD を 1 パーティションで初期化して rootfs を展開 |
 | `tools/make-boot-usb.sh` | 起動用 USB メモリ（FAT32, `BOOT`）を作る |
 
@@ -71,7 +71,7 @@ RTD1295 対応は約 1.8 万行のほぼ純粋な追加なので、6.18 → 7.2 
    ```
 
    カーネル・DTB は SSD には置きません（U-Boot が読むのは USB の `BOOT` 区画だけ）。
-   手で作るなら `parted mklabel msdos mkpart primary ext4 1MiB 100%` → `mkfs.ext4 -L qua-root` → tar 展開（`--keep-directory-symlink` 必須）と同じことです。
+   手で作るなら `parted mklabel msdos mkpart primary ext4 1MiB 100%` → `mkfs.ext4 -L qua-root` → tar 展開（`--keep-directory-symlink --xattrs --xattrs-include='*' --acls` 必須）と同じことです。
 
    起動 USB 側も 1 区画です:
 
@@ -121,7 +121,7 @@ uart1 のピンを有効化し、`rtk-bluetooth.service` が `rtk_hciattach` で
 # カーネル 7.3（主系統。ホスト: Ubuntu 26.04 x86_64, gcc-aarch64-linux-gnu）
 git clone --depth=1 -b v7.3.8 https://github.com/gregkh/linux.git linux-7.3
 (cd linux-7.3 && git am --3way ../kernel/patches-7.3.8/*.patch)
-build/build-kernel.sh linux-7.3 out/kernel                    # 既定 config = kernel/config-7.3.8-7x10m
+LOCALVERSION=-qua1 build/build-kernel.sh linux-7.3 out/kernel   # 既定 config = kernel/config-7.3.8-dist（root=LABEL=qua-root）
 # カーネル 6.18（安定系統）
 git clone -b qua-dist-6.18.56 https://github.com/okura1234/monarch-6.18 linux-qua
 build/build-kernel.sh linux-qua out/kernel kernel/config-6.18.52-qua1
