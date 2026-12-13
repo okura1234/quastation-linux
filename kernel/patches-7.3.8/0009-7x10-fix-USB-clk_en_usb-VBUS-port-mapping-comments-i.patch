@@ -1,0 +1,40 @@
+From e250f1d8172d4d526699c9576b61e3ffd67d9d62 Mon Sep 17 00:00:00 2001
+From: okura1234 <okura1234@users.noreply.github.com>
+Date: Sun, 13 Dec 2026 16:39:10 +0900
+Subject: [PATCH] 7x10: fix USB clk_en_usb / VBUS port mapping comments in
+ qua-station DTS (comment only)
+
+---
+ arch/arm64/boot/dts/realtek/rtd1295-qua-station.dts | 9 +++++++--
+ 1 file changed, 7 insertions(+), 2 deletions(-)
+
+diff --git a/arch/arm64/boot/dts/realtek/rtd1295-qua-station.dts b/arch/arm64/boot/dts/realtek/rtd1295-qua-station.dts
+index 0a558f60a5..82cb2fbbc5 100644
+--- a/arch/arm64/boot/dts/realtek/rtd1295-qua-station.dts
++++ b/arch/arm64/boot/dts/realtek/rtd1295-qua-station.dts
+@@ -311,6 +311,10 @@ misc_gpio: gpio@1b100 {
+ 	 * into one word -- see that node's own comment on why this can't be
+ 	 * an exclusive devm_platform_ioremap_resource() claim).
+ 	 *
++	 * CORRECTION (2026-09-21, vendor rtd-129x-usb.dtsi): the reading below
++	 * is reversed. Vendor truth is port0 (USB3 socket) = rtk_iso_gpio 1,
++	 * port1 (LTE) + port2 (USB2 socket) = misc-gpio 19. Kept for history.
++	 *
+ 	 * USB VBUS: identified from a captured *stock-firmware* boot log of
+ 	 * this exact physical unit (rtk_usb_manager: power-gpio id=19 for
+ 	 * port0, id=102 for port1+port2 sharing one physical port -- global
+@@ -418,8 +422,9 @@ sata: sata@3f000 {
+ 	 * their reg windows live inside the vendor dwc3 wrapper regions.
+ 	 * Resets are the 9 lines the vendor usb-manager deasserts, as shared
+ 	 * arrays so both controllers can list the common ones. clk_en_usb
+-	 * (CRT 0x0c bit 4) and the VBUS gpio (misc-gpio 19) are poked from
+-	 * the initramfs - no mainline clk/needed-gpio wiring yet.
++	 * (CRT 0x0c bit 4) is opened by a raw register write in dwc3-rtk.c
++	 * (no clk consumer holds it); only the VBUS gpio (misc-gpio 19) is
++	 * poked from the initramfs - no mainline clk/needed-gpio wiring yet.
+ 	 */
+ 	usb2phy_u2: usb-phy@13c14 {
+ 		compatible = "realtek,rtd1295-usb2phy";
+-- 
+2.53.0
+

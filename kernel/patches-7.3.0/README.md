@@ -1,4 +1,6 @@
-# Linux 7.3 への移植パッチ（2026-10-19・実機稼働中）
+# Linux 7.3 への移植パッチ（2026-10-19）
+
+> 2026-12-13〜 実機は 7.3.8 で稼働中です。最新は [`../patches-7.3.8/`](../patches-7.3.8/)（この 8 本＋DTS コメント修正 1 本）。
 
 mainline **v7.3**（Linus のリリース版）に当てると Qua Station（RTD1295）で起動する一連のパッチです。
 実機で **SATA root・USB 3.0/2.0・RTL-SDR・USB-LAN・Bluetooth・Wi-Fi 5 GHz（mainline rtl8821ae）・Wi-Fi 2.4 GHz（rtl8192ee）・Docker 13 コンテナ** の動作を確認しています（`7.3.0-7x07`）。
