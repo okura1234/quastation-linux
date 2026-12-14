@@ -47,6 +47,17 @@ eMMC ❌ (not detected on 6.18; vendor U-Boot only boots from USB anyway) · 11 
 
 First boot (`qua-firstboot.service`) generates SSH host keys, creates `/swapfile` (2 GB) and imports the Wi-Fi config from the BOOT stick.
 
+## Adjust these after installing
+The image uses defaults chosen so that it comes up on most networks. Change them for your own setup before real use.
+
+1. **Update packages**: the Ubuntu packages are as of v0.1.0 (2026-10). Run `sudo apt update && sudo apt full-upgrade` after the first login.
+2. **Fallback static IP `192.168.1.44`**: `/etc/systemd/network/11-eth-usb-r8152.network` and `20-any.network` always add `192.168.1.44/24` besides DHCP (for a direct PC link without a router). It collides if your LAN is `192.168.1.0/24` and `.44` is taken. Remove or change the `Address=` lines, then `sudo systemctl restart systemd-networkd`.
+3. **Hostname `quastation`**: two boxes on one LAN clash on `quastation.local`. Use `sudo hostnamectl set-hostname <name>` and fix the `127.0.1.1` line in `/etc/hosts`.
+4. **SSH password login is on**: `/etc/ssh/sshd_config.d/10-qua.conf` sets `PasswordAuthentication yes` (for the first login). Put your key in `~/.ssh/authorized_keys`, set it to `no`, then `sudo systemctl restart ssh`.
+5. **Wi-Fi country code**: the image has no wireless regulatory database (`wireless-regdb`), so `country=JP` has no effect and the radio stays in the world domain (`iw reg get` shows `country 00`; checked on hardware). To get your country's channels, `sudo apt install wireless-regdb` and reboot. Set the code in `wpa_supplicant.conf` before putting it on the BOOT USB, or after install in both `/etc/wpa_supplicant/wpa_supplicant-wlan0.conf` and `-wlan1.conf`.
+6. **Wi-Fi passphrase stays on the BOOT USB**: the imported `wpa_supplicant.conf` is only renamed to `wpa_supplicant.conf.imported`, not deleted. The USB stays plugged in for every boot, so delete that file once the import has worked.
+7. **Root by `LABEL=qua-root`**: the kernel mounts the partition labelled `qua-root`. Do not attach two disks with that label.
+
 ## Networking
 systemd-networkd matches NICs by **driver name** (never `Name=`: wlan0/wlan1 swap between boots).
 Route metrics: GMAC 10 → USB-LAN 20 → 5 GHz 100 → 2.4 GHz 600 → anything else 1000. Both `wpa_supplicant@wlan0` and `@wlan1` get the same config.

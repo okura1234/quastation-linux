@@ -40,7 +40,7 @@ RTD1295 対応は約 1.8 万行のほぼ純粋な追加なので、6.18 → 7.2 
 ## 7.x で 6.18 と違うところ
 
 - Wi-Fi 5 GHz は mainline `rtl8821ae` でそのまま繋がる（6.18 で要ったベンダー `8812ae.ko` へのバインドし直し service は不要）
-- 内蔵 GMAC（`r8169soc`）は config で無効。USB-LAN が `eth0` になる（`.network` は MAC 一致なので実害なし）
+- 内蔵 GMAC（`r8169soc`）は config で無効。USB-LAN が `eth0` になる（`.network` はドライバ名で一致させているので実害なし）
 - Wi-Fi が起動時に無言ハングする問題（上流 rtlwifi の `WQ_UNBOUND` 化）は `0005` で回避
 - 2.4 GHz 側の PCIe リンク落ち（6.18 でも起きる個体差）に `0006`/`0007` の自動再トレーニングを追加
 
@@ -96,6 +96,17 @@ RTD1295 対応は約 1.8 万行のほぼ純粋な追加なので、6.18 → 7.2 
 
 ## 初回起動時に自動で行われること
 `qua-firstboot.service` が SSH ホスト鍵の生成、`/swapfile` (2 GB) の作成、BOOT USB 上の `wpa_supplicant.conf` の取り込みを行います。
+
+## 導入したら自分の環境に合わせて直すところ
+配布イメージは「どこでもひとまず繋がる」ことを優先した既定値になっています。使い始める前に、次を自分の環境に合わせてください。
+
+1. **パッケージを最新にする**: イメージの Ubuntu パッケージは v0.1.0（2026-10）作成時のままです。初回ログイン後に必ず `sudo apt update && sudo apt full-upgrade` を実行してください。
+2. **固定 IP `192.168.1.44` の予備アドレス**: `/etc/systemd/network/11-eth-usb-r8152.network` と `20-any.network` は、DHCP に加えて `192.168.1.44/24` を必ず付けます（ルーター無しで PC と直結するための予備）。LAN が `192.168.1.0/24` で、`.44` を別の機器が使っていると衝突します。不要なら両ファイルの `Address=` 行を消すか、空いているアドレスに変えて `sudo systemctl restart systemd-networkd`。
+3. **ホスト名 `quastation`**: 2台以上を同じ LAN に置くと、mDNS の名前（`quastation.local`）がぶつかります。`sudo hostnamectl set-hostname <新しい名前>` と `/etc/hosts` の `127.0.1.1` の行を直してください。
+4. **SSH のパスワードログインが有効**: `/etc/ssh/sshd_config.d/10-qua.conf` は `PasswordAuthentication yes` です（初回ログイン用）。公開鍵を `~/.ssh/authorized_keys` に置いてから `no` に変え、`sudo systemctl restart ssh`。
+5. **Wi-Fi の国コード**: 配布イメージには無線の規制データ（`wireless-regdb`）が入っていないため、`country=JP` を書いても効かず、全世界共通の最小限の設定（`iw reg get` で `country 00`）で動きます（実機で確認）。国ごとのチャンネルを使うなら `sudo apt install wireless-regdb` の後に再起動してください。国コードを書き換える場所は、BOOT USB に置く前なら `wpa_supplicant.conf` の `country=`、導入後なら `/etc/wpa_supplicant/wpa_supplicant-wlan0.conf` と `-wlan1.conf` の2つです。
+6. **BOOT USB に Wi-Fi のパスフレーズが残る**: 取り込んだ `wpa_supplicant.conf` は消されず、USB 上で `wpa_supplicant.conf.imported` に改名されるだけです。この USB は起動のたびに挿しておくものなので、取り込みを確かめたら USB からそのファイルを消してください。
+7. **ルートの探し方 `LABEL=qua-root`**: カーネルはラベル `qua-root` のパーティションを root にします。同じラベルのディスクを2本挿さないでください。
 
 ## ネットワークの考え方
 `systemd-networkd` で **ドライバ名で NIC を判定**しています（`Name=` は使いません。wlan0/wlan1 の割り当ては起動ごとに入れ替わるため）。
